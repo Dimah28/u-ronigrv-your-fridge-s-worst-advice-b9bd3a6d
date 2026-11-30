@@ -35,7 +35,24 @@ JOKE = "Just knock three times if you lose your keys \u2014 I let the plumber in
 OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
+def validate(joke: str) -> None:
+    """Enforce the competition's gate before writing: 1-280 Unicode code
+    points, a single line, at least one character that is not white
+    space. Fail loudly instead of writing an entry the gate would refuse."""
+    if not 1 <= len(joke) <= 280:
+        raise SystemExit(f"joke is {len(joke)} characters, must be 1-280")
+    if "\n" in joke or "\r" in joke:
+        raise SystemExit("joke must be a single line")
+    if joke != joke.strip():
+        raise SystemExit("joke must not have leading or trailing whitespace")
+    if not joke.endswith("."):
+        raise SystemExit("joke must end on its punchline, with a period")
+    if not any(not ch.isspace() for ch in joke):
+        raise SystemExit("joke must contain a non-whitespace character")
+
+
 def main() -> None:
+    validate(JOKE)
     output_path = Path(OUTPUT_DIR) / "entry.txt"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     # Write exactly the joke: no trailing newline, the judge reads
